@@ -20,9 +20,9 @@
 - **点击下载并解压**：文件先由你的迅雷会员账号转存到迅雷云盘，取回直链后多线程（http 分片，最多 8 路）下载，然后按压缩包实际情况自动解压：
   - 主解压器是插件自带的 **7-Zip 26.04**（`tools/7z/7z.exe` + `7z.dll`）：zip（含 GBK 文件名）、7z / 分卷 7z（`.7z.001`+）、RAR（含 **RAR5 加密**）都能解；`bsdtar`（Windows 自带 `C:\Windows\System32\tar.exe`）只作兜底；`tools/7zr.exe` 保留作 7z 的备用；
   - 加密压缩包的密码从同目录说明文本里的「密码/密：」自动识别（如 `密：ql123`、`密：1122`），逐个候选尝试；
-  - "图种"压缩包（PNG 尾部追加 RAR5/7z 数据，如"改后缀为7z"）：按签名定位追加数据并提取，再交给 7-Zip 解 RAR/7z（`使用说明.txt` 这类说明文本解压后自动删除）；
-  - 伪装后缀：解压出的 `.doc/.png` 等文件如果文件头其实是 mp4/mkv/avi/flv/mov，会自动改回正确后缀（如 `青雀比心卸.doc` 实为 mp4 → `青雀比心卸.mp4`）；
-  - **内容去重**：同一日期文件夹里，如果新解压出的文件与已有文件（或同批解压的另一个文件）**大小与 MD5 都相同**，就只保留一份、删掉重复的那份（文件名不同也算重复，如"原画 / 差分 / 备份"两份解出同一个视频时只留 `mp4` 一份，日志与"已解压"提示会注明与谁重复）；
+  - "图种"压缩包（PNG 尾部追加 RAR5/7z 数据，如"改后缀为7z"）：按签名定位追加数据并提取，再交给 7-Zip 解 RAR/7z（`example.txt` 这类说明文本解压后自动删除）；
+  - 伪装后缀：解压出的 `.doc/.png` 等文件如果文件头其实是 mp4/mkv/avi/flv/mov，会自动改回正确后缀（如 `example.doc` 实为 mp4 → `example.mp4`）；
+  - **内容去重**：同一日期文件夹里，如果新解压出的文件与已有文件（或同批解压的另一个文件）**大小与 MD5 都相同**，就只保留一份、删掉重复的那份（文件名不同也算重复，如两个不同名的压缩包解出同一个视频时只留 `example.mp4` 一份，日志与"已解压"提示会注明与谁重复）；
   - 多层嵌套会递归解到没有压缩包为止（最多 8 层）。
   - 解压产物移入 `下载\<日期文件夹>\`，重名且内容相同则跳过、不同则自动 ` (2)` 后缀；成功后压缩包（含分卷）与说明文本全部删除，临时云盘副本也会删掉。
 - **"更新"怎么判断**：每个分享单独建基线——首次检查某分享时，把它当前已有的文件记为**基线并标为已下载**（不当作新文件、不会自动下载）；之后每次检查，该分享出现新的文件 ID 才标为「新文件」并自动下载。**新添加的分享**例外：拉取列表后它的文件全部当作新文件，自动排队下载（日志会写「已添加分享「…」：共 N 个文件，开始自动下载 N 个」）。新文件一旦下载成功便不再是新文件；下载失败会保留新文件标记，可重试。**手动标记**：每个未下载/失败的文件行都有「标为已下载」按钮（手机端已下过时点一下即可，不会下载、直接记成已下载）；面板工具栏的「全部标为已下载（N）」可一次性把**当前分享**所有未下载/新文件标成已下载。之后都只跟踪新增。
@@ -112,17 +112,17 @@ dsh-xunlei-updater/
 
 ## 已验证的行为（开发记录）
 
-- 分享列表：免登录列举 105 个文件夹 / 115 个文件（114 个 zip + 1 个 mp4），包括 `12.14刻律\12.14刻律差分.zip`（44,047,373 B）与 `备份 (6).zip`（43,352,111 B）。
+- 分享列表：免登录列举 105 个文件夹 / 115 个文件（114 个 zip + 1 个 mp4），包括 `example\example.zip`（44,047,373 B）与 `example-backup.zip`（43,352,111 B）。
 - 会员直链下载：转存 → 取直链（`http` 分片，8 路）实测 44 MB / 7.3 秒 ≈ 5.7 MB/s（同一主机 https 仅 ~3.5 KB/s，所以强制 http）。注意迅雷要求 `https://` 直链换为 `http://` 才能满速。
 - 云盘清理：`POST /files:batchDelete` 成功，之后 `GET /files/<id>` 404。
-- 解压：`12.14刻律差分.zip` 内为 `12.14刻律差分\刻律.png`（PNG 尾部追加 43,360,939 B RAR5，含 `12.14刻律.mp4`）+ `改后缀为7z.txt`；`备份 (6).zip` 内为 `备份\12.14刻律.7z.001` + `.7z.002`（密码 `ql123`）+ `分卷压缩，密：ql123.txt`；两条路线解出的 mp4 完全相同（md5 `B008855FB97F200382ED4B7FA0E483BE`）。
-- 端到端（host 自测，非 GUI）：`7.27雀雀\青雀比心卸.zip`（11,542,705 B）→ 转存 → 直链下载（实测 1.9–6.6 秒）→ 解压出 `青雀比心卸.doc`（文件头为 MP4）→ 自动改名 `青雀比心卸.mp4` 放入 `下载\7.27雀雀\` → 压缩包删除、云盘副本清理；新文件检测（删掉本地状态后重查 → 标记为新文件 → 「下载新文件」）与自动任务（把 `autoHour` 设为当前小时，30 秒 tick 触发 → 发现 1 个新文件 → 自动下载并解压）均已跑通；接口错误处理（405/404/未知路由）正常。
-- 自动修复：把 `青雀比心卸.zip` 标成失败后触发修复 → 重试 1 个、成功 1 个（下载 1.8 秒 + 解压改名），brief 变为 `needsRepair:false`；定时分支（把 `repairHour` 设为当前小时）同样跑通；新格式失败路径（伪造的损坏 zip 留在 stage）→ 复用 stage 不重复下载 → 解压失败 → stage 保留 → brief 标记 `needsRepair:true` 且 `failed[]` 带错误与 `stageDir`。
-- 只下载新增 + 内容去重：全新状态首次检查 → 114 个文件全部记为基线且 `status:"done"`、`newIds` 为空（旧文件不下载）；同一文件夹两个新文件 `原画.zip` / `备份.zip` 分别解出 `刻律.mp4` 与 `刻律原画.mp4`（大小与 MD5 相同）→ 只保留 `刻律.mp4`，另一份删除并在状态/日志注明「与 刻律.mp4 内容相同，已删除重复」；`POST /seen`（面板「全部标为已下载」）把未下载项标成已下载。`moveOutputs` 亦覆盖同名同内容、异名同内容、同批重复、同名异内容（自动 ` (2)`）四种情况。
+- 解压：`example.zip` 内为 `example\example.png`（PNG 尾部追加 43,360,939 B RAR5，含 `example.mp4`）+ `example.txt`；`example-backup.zip` 内为 `example\example.7z.001` + `.7z.002`（密码 `ql123`）+ `example-password.txt`；两条路线解出的 mp4 完全相同（md5 `B008855FB97F200382ED4B7FA0E483BE`）。
+- 端到端（host 自测，非 GUI）：`example\example.zip`（11,542,705 B）→ 转存 → 直链下载（实测 1.9–6.6 秒）→ 解压出 `example.doc`（文件头为 MP4）→ 自动改名 `example.mp4` 放入 `下载\example\` → 压缩包删除、云盘副本清理；新文件检测（删掉本地状态后重查 → 标记为新文件 → 「下载新文件」）与自动任务（把 `autoHour` 设为当前小时，30 秒 tick 触发 → 发现 1 个新文件 → 自动下载并解压）均已跑通；接口错误处理（405/404/未知路由）正常。
+- 自动修复：把 `example.zip` 标成失败后触发修复 → 重试 1 个、成功 1 个（下载 1.8 秒 + 解压改名），brief 变为 `needsRepair:false`；定时分支（把 `repairHour` 设为当前小时）同样跑通；新格式失败路径（伪造的损坏 zip 留在 stage）→ 复用 stage 不重复下载 → 解压失败 → stage 保留 → brief 标记 `needsRepair:true` 且 `failed[]` 带错误与 `stageDir`。
+- 只下载新增 + 内容去重：全新状态首次检查 → 114 个文件全部记为基线且 `status:"done"`、`newIds` 为空（旧文件不下载）；同一文件夹两个新文件 `example-a.zip` / `example-b.zip` 分别解出 `example.mp4` 与 `example-2.mp4`（大小与 MD5 相同）→ 只保留 `example.mp4`，另一份删除并在状态/日志注明「与 example.mp4 内容相同，已删除重复」；`POST /seen`（面板「全部标为已下载」）把未下载项标成已下载。`moveOutputs` 亦覆盖同名同内容、异名同内容、同批重复、同名异内容（自动 ` (2)`）四种情况。
 - 补档识别（状态副本注入用例）：同一路径同大小换新 ID → 沿用已下载状态并迁移条目、删除旧条目；同路径但大小变化 → 仍按新文件（`newIds` 只含它）；同目录同大小改名补档 → 沿用；旧版本已标成 pending+isNew 的条目 → 从旧 done 记录治愈为已下载；未涉及的文件保持 done；二次检查结果稳定。用真实生产状态的副本跑一次 `/check`：122 个文件全 done、`newIds`/`newFiles` 为空、无补档日志。
 - 手动标记（状态副本注入用例）：`POST /seen {id}` 只把该文件标为 done（清掉 `isNew`/失败信息、记 `markedSeenAt`），其余 pending/failed/done 文件不受影响，`newIds` 只去掉它；日志写明「已标记为已下载：<路径>」；未知 id 返回 404；无 id 的 `POST /seen {}` 仍把剩余未下载项全部标记（日志「已把 N 个文件标记为已下载」）；标记后再 `/check` 全部保持 done、不再出现新文件。
-- RAR5 加密图种：`8.12青雀\8.12青雀差分.zip` 解出 `8.12青雀\青雀萌妹差分.png`（PNG 尾部追加 12,819,056 B **RAR5 加密**数据）+ `8.12青雀\使用说明.txt`（`将后缀改为7z` / `密：1122`）。旧版用 bsdtar 报 `Reading encrypted data is not currently supported`；改用自带 7-Zip 后按 `密：1122` 解出 `青雀萌妹泳装.mp4`（12,805,567 B，`ftypisom`，md5 `303370aceada719224b7df448f59f870`）并放入 `下载\8.12青雀\`；说明文本与内嵌包删除。失败重试路径（保留的 stage 里是已拆出的 `__carved_*.rar` 而非原 zip）也能复用 stage 直接解压，不重复下载。
-- 不依赖 DSH 的独立运行（状态副本 + 临时下载目录）：`standalone/run.mjs --check` 列出 121 个文件、新文件 0；`--scheduled` 删除一条状态记录模拟新文件 → 自动转存 + 下载 + 解压出 `7.27雀雀\青雀比心卸.mp4`（11,548,486 B）；第二次 `--scheduled` 因 `lastAutoDate` 是今天跳过；心跳新鲜时 `--once` 跳过；心跳过期（2 分钟前）→ 接手跑完检测（0 个新文件）；`--repair` 补检并报告无失败项。三个计划任务注册成功（`XunleiUpdater-Daily`、`XunleiUpdater-Repair`、`XunleiUpdater-Logon`），并用 `Start-ScheduledTask` 逐个触发验证 `LastTaskResult=0`、node 成功执行并写入 `standalone.log`（DSH 插件在运行时正确跳过交给插件）。
+- RAR5 加密图种：`example\example.zip` 解出 `example\example.png`（PNG 尾部追加 12,819,056 B **RAR5 加密**数据）+ `example\example.txt`（`将后缀改为7z` / `密：1122`）。旧版用 bsdtar 报 `Reading encrypted data is not currently supported`；改用自带 7-Zip 后按 `密：1122` 解出 `example.mp4`（12,805,567 B，`ftypisom`，md5 `303370aceada719224b7df448f59f870`）并放入 `下载\example\`；说明文本与内嵌包删除。失败重试路径（保留的 stage 里是已拆出的 `example.rar` 而非原 zip）也能复用 stage 直接解压，不重复下载。
+- 不依赖 DSH 的独立运行（状态副本 + 临时下载目录）：`standalone/run.mjs --check` 列出 121 个文件、新文件 0；`--scheduled` 删除一条状态记录模拟新文件 → 自动转存 + 下载 + 解压出 `example\example.mp4`（11,548,486 B）；第二次 `--scheduled` 因 `lastAutoDate` 是今天跳过；心跳新鲜时 `--once` 跳过；心跳过期（2 分钟前）→ 接手跑完检测（0 个新文件）；`--repair` 补检并报告无失败项。三个计划任务注册成功（`XunleiUpdater-Daily`、`XunleiUpdater-Repair`、`XunleiUpdater-Logon`），并用 `Start-ScheduledTask` 逐个触发验证 `LastTaskResult=0`、node 成功执行并写入 `standalone.log`（DSH 插件在运行时正确跳过交给插件）。
 - 多分享（host 副本用例 29/29 通过）：旧版单分享 `state.json` 自动迁移为 `shares` 结构（原分享保留、活跃分享正确、文件带 `shareId`，新旧字段/缺失字段兜底）；`POST /share` 粘贴整段分享口令（含「链接：… 提取码：…」）→ 解析出 `shareId` + 提取码 → 拉取列表 → 该分享文件全部作为新文件自动排队下载（`added.queued` 正确）；重复添加同一分享不重复建条目、只补下未完成项；缺提取码/提取码错误、无效链接、`shareId` 不存在的报错文案（400/404）；`POST /share/select` 切换后 `snapshot.files/newIds` 只含当前分享、全局 `newIds/newTotal/newFiles/failedTotal` 汇总所有分享；`POST /download` 跨分享文件 ID 定位正确；`POST /download-new` 一次下载所有分享的新文件；`POST /seen` 无 id=当前分享、带 id=跨分享单文件；`POST /share/remove` 移除分享只删它的文件记录（已下载文件保留）、活跃分享自动落到剩余第一个；`POST /check` 指定/不指定 shareId；两分享各自基线 + 新文件 + 补档识别互不影响；`runRepair` 失败项跨分享重试；`writeBrief`/`snapshot` 字段齐全。
 - 多分享 UI：`client.js` 增加分享链接输入框、添加/切换/移除分享胶囊；`node --check` 通过；插件已热重载并经 cordis_inspect 确认客户端槽位仍注册（`sidebar.panellist xunlei order 23`、`main xunlei`）；`standalone/run.mjs --check` 输出多分享摘要；自动任务（1 点检测 / 周六 2 点修复）对所有已跟踪分享生效（计划任务无需改动）。
 
