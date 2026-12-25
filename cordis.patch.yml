@@ -1,0 +1,15 @@
+# dsh-xunlei-updater bundle patch: 把插件插入 profile 的层栈。
+# 所有配置都可省略：默认把状态与凭据放在 $DSH_HOME/xunlei-updater，下载到其中的「下载」文件夹，
+# 在面板里粘贴任意迅雷分享链接即可。需要预置分享或自定义目录时，取消下面 config 里的注释。
+- insert:
+    - id: dsh-xunlei-updater
+      name: 'dsh-xunlei-updater'
+      config:
+        # shareUrl: 'https://pan.xunlei.com/s/你的分享ID'
+        # passCode: '提取码'
+        # downloadDir: 'D:\path\to\下载'
+        # dataDir: 'D:\path\to\xunlei-data'
+        autoHour: 1
+        repairHour: 2
+        repairDay: 6
+        autoEnabled: true

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Xunlei Share Updates",
+    "description": "Watch a Xunlei share link for new files: list them in a sidebar panel, download them via your Xunlei account, auto-extract archives into the workspace's 下载 folder and delete the archives afterwards. Asks once per panel open whether to download new files, and checks daily at 01:00 while DSH is running."
+  },
+  "nav": "Xunlei"
+}

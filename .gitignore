@@ -1,0 +1,11 @@
+# 运行时数据（登录凭据、状态、日志、临时文件）——不要上传
+xunlei-data/
+下载/
+.xunlei_stage/
+
+# 依赖与系统文件
+node_modules/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

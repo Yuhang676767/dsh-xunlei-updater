@@ -1,0 +1,47 @@
+{
+  "name": "dsh-xunlei-updater",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Watch one or more Xunlei (迅雷) share links for new files: paste any share link in the sidebar panel to load its file list, download with your Xunlei account, auto-extract archives into the workspace's 下载 folder, and run a daily 01:00 auto check (via the DSH plugin while DSH is running, or a standalone Windows scheduled task when DSH is closed).",
+  "type": "module",
+  "main": "index.js",
+  "icon": "icon.svg",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/xunlei.js",
+    "lib/unpack.js",
+    "tools/7zr.exe",
+    "tools/7z/7z.exe",
+    "tools/7z/7z.dll",
+    "tools/7z/License.txt",
+    "standalone/run.mjs",
+    "standalone/install-autostart.ps1",
+    "standalone/uninstall-autostart.ps1",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-theme"
+      ]
+    }
+  }
+}
